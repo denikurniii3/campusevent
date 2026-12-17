@@ -1,0 +1,88 @@
+@extends('layouts.admin')
+
+@section('title', 'Data Event — Panel Admin')
+
+@section('admin_content')
+@php use App\Support\Format; @endphp
+
+<div class="bg-white border border-slate-200 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="space-y-0.5 min-w-0">
+        <p class="text-xs text-slate-500">
+            Panel Admin / <span class="font-mono text-slate-700">events</span>
+        </p>
+        <h1 class="text-xl font-bold text-slate-900 truncate">Data Event</h1>
+    </div>
+
+    <div class="flex items-center gap-3 shrink-0">
+        <form method="GET" action="{{ route('admin.events.index') }}" class="flex items-center gap-2">
+            <input type="text" name="q" value="{{ $q }}" placeholder="Cari event atau lokasi..."
+                   class="w-44 sm:w-56 px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-700">
+            @if ($q !== '')
+                <a href="{{ route('admin.events.index') }}" class="text-xs text-slate-500 hover:text-slate-900">Reset</a>
+            @endif
+        </form>
+        <a href="{{ route('admin.events.create') }}"
+           class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors whitespace-nowrap shrink-0">
+            + Tambah Event
+        </a>
+    </div>
+</div>
+
+<div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                    <th class="py-3 px-4">Judul Event</th>
+                    <th class="py-3 px-4">Kategori</th>
+                    <th class="py-3 px-4">Jadwal &amp; Lokasi</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4 text-right">Aksi CRUD</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-sm">
+                @forelse ($events as $ev)
+                    @php $statusInfo = Format::eventStatus($ev->status); @endphp
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="py-3 px-4">
+                            <p class="font-semibold text-slate-900">{{ $ev->judul }}</p>
+                            <p class="text-xs text-slate-500 line-clamp-1 max-w-md">{{ $ev->deskripsi }}</p>
+                        </td>
+                        <td class="py-3 px-4 text-xs text-slate-700">{{ $ev->kategori->nama_kategori ?? '-' }}</td>
+                        <td class="py-3 px-4 text-xs text-slate-600">
+                            <p class="font-medium text-slate-800">{{ Format::tanggalId($ev->tanggal_mulai) }} · {{ $ev->waktu_mulai }}</p>
+                            <p>{{ $ev->lokasi }}</p>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="inline-block px-2 py-0.5 text-xs font-medium rounded {{ $statusInfo['class'] }}">
+                                {{ $statusInfo['label'] }}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <div class="inline-flex items-center gap-2">
+                                <a href="{{ route('admin.events.edit', $ev) }}"
+                                   class="px-2.5 py-1 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded">
+                                    Edit
+                                </a>
+                                <form method="POST" action="{{ route('admin.events.destroy', $ev) }}"
+                                      data-confirm="Hapus event {{ $ev->judul }}?">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                            class="px-2.5 py-1 text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 rounded">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="py-8 text-center text-sm text-slate-500">Tidak ada data event.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+@endsection
